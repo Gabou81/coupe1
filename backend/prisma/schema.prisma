@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id        Int      @id @default(autoincrement())
+  nom       String   @unique
+  familles  Family[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("projets")
+}
+
+model Family {
+  id        Int      @id @default(autoincrement())
+  nom       String
+  projetId  Int
+  projet    Project  @relation(fields: [projetId], references: [id], onDelete: Cascade)
+  modules   Module[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([nom, projetId])
+  @@map("familles")
+}
+
+model Module {
+  id        Int      @id @default(autoincrement())
+  nom       String
+  familleId Int
+  famille   Family   @relation(fields: [familleId], references: [id], onDelete: Cascade)
+  mccs      MCC[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([nom, familleId])
+  @@map("modules")
+}
+
+model MCC {
+  id         Int      @id @default(autoincrement())
+  nom        String
+  moduleId   Int
+  module     Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  cable      String?
+  deg1       Int?
+  deg2       Int?
+  longueur   Int?
+  refgan     String?
+  diametre   String?
+  longganf   Int?
+  reftresse  String?
+  longtresse Int?
+  capot      String?
+  ecrou      String?
+  allCoupe   String?
+  qte        Int?
+  fils       Wire[]
+  ofs        OF[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([nom, moduleId])
+  @@map("mccs")
+}
+
+model Wire {
+  id          Int     @id @default(autoincrement())
+  mccId       Int
+  mcc         MCC     @relation(fields: [mccId], references: [id], onDelete: Cascade)
+  section     String?
+  couleur     String?
+  refContact1 String?
+  refSeal1    String?
+  refContact2 String?
+  refSeal2    String?
+  refSeal3    String?
+  refSeal4    String?
+  lcoupe      Int?
+  marquage    String?
+  ordre       Int?
+  allSert     String?
+  allMarq     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("fils")
+}
+
+model OF {
+  id          Int      @id @default(autoincrement())
+  numero      String   @unique
+  mccId       Int
+  mcc         MCC      @relation(fields: [mccId], references: [id], onDelete: Cascade)
+  ligne       Int?
+  posEtiquette Int?
+  etiquette   Int?
+  etiquettePosition String?
+  superviseur String?
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("ofs")
+}
